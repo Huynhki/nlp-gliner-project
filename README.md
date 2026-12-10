@@ -481,7 +481,7 @@ Model `urchade/gliner_small-v1`, ngưỡng 0.5, khớp chính xác. Log gốc: [
 - Ở hai bộ MIT, Recall thấp hơn Precision rõ rệt: model **bỏ sót** nhiều thực thể hơn là đoán nhầm.
 - **Nguyên nhân độ lệch chưa được kiểm chứng.** Nhóm đã thử:
   - tên model `urchade/gliner_small`: kết quả **giống hệt**;
-  - bản trọng số cũ hơn của `gliner_small-v1` (664 MB): trung bình **50.7**. Hai checkpoint công khai chênh nhau 2.6 điểm, cùng cỡ với độ lệch so với paper. Nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện, nhưng **chưa xác nhận được**.
+  - bản trọng số cũ hơn của `gliner_small-v1` (664 MB): trung bình **50.7**. Hai checkpoint công khai chênh nhau 2.6 điểm, cùng cỡ với độ lệch so với paper. Nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện, nhưng **chưa đủ cơ sở khoa học khẳng được**.
 - Nhóm cũng chạy thử GLiNER-M và GLiNER-L cục bộ (F1 trung bình 54.2 và 59.5; paper: 55.4 và 60.9). Thứ tự S < M < L giống paper. Log của hai cỡ này không đưa vào repo.
 
 ---
