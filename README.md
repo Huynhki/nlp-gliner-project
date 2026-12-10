@@ -8,7 +8,7 @@ Repo này hướng dẫn và lưu kết quả của phần **chạy lại thực
 
 **Phạm vi:** cấu hình **GLiNER-S** (nhỏ nhất, phù hợp phần cứng sinh viên), đánh giá zero-shot trên **7 bộ dữ liệu OOD NER** của Bảng 1 trong paper. Nhóm **đánh giá lại** checkpoint đã huấn luyện sẵn, **không huấn luyện lại**.
 
-Đọc xong README này, bạn tự làm lại được toàn bộ thực nghiệm trên một máy Windows có GPU NVIDIA.
+Đọc xong README này, bạn tự làm lại được toàn bộ thực nghiệm.
 
 ## Mục lục
 
