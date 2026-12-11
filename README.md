@@ -8,37 +8,80 @@ Repo này hướng dẫn và lưu kết quả của phần **chạy lại thực
 
 **Phạm vi:** cấu hình **GLiNER-S** (nhỏ nhất, phù hợp phần cứng sinh viên), đánh giá zero-shot trên **7 bộ dữ liệu OOD NER** của Bảng 1 trong paper. Nhóm **đánh giá lại** checkpoint đã huấn luyện sẵn, **không huấn luyện lại**.
 
-Đọc xong README này, các bạn tự làm lại được toàn bộ thực nghiệm.
+Đọc xong README này, bạn tự làm lại được toàn bộ thực nghiệm trên một máy Windows có GPU NVIDIA.
 
 ## Mục lục
 
-1. [Kết quả](#1-kết-quả)
-2. [Tóm tắt nhanh: toàn bộ lệnh theo thứ tự](#2-tóm-tắt-nhanh-toàn-bộ-lệnh-theo-thứ-tự)
-3. [Bài toán và phương pháp](#3-bài-toán-và-phương-pháp)
-4. [Yêu cầu trước khi bắt đầu](#4-yêu-cầu-trước-khi-bắt-đầu)
-5. [Cài đặt môi trường và thư viện](#5-cài-đặt-môi-trường-và-thư-viện)
-6. [Thiết lập dữ liệu](#6-thiết-lập-dữ-liệu)
-7. [Chạy thực nghiệm](#7-chạy-thực-nghiệm)
-8. [Input, output và cách đọc kết quả](#8-input-output-và-cách-đọc-kết-quả)
-9. [Quá trình thực nghiệm của nhóm](#9-quá-trình-thực-nghiệm-của-nhóm)
-10. [Kết quả chi tiết và nhận xét](#10-kết-quả-chi-tiết-và-nhận-xét)
-11. [Lỗi thường gặp](#11-lỗi-thường-gặp)
-12. [Hạn chế](#12-hạn-chế)
-13. [Ghi nhận nguồn và thành viên](#13-ghi-nhận-nguồn-và-thành-viên)
+- [1. Cách đọc README này](#1-cách-đọc-readme-này)
+- [2. Tóm tắt nhanh](#2-tóm-tắt-nhanh)
+  - [2.1. Toàn bộ lệnh theo thứ tự](#21-toàn-bộ-lệnh-theo-thứ-tự)
+  - [2.2. Kết quả mong đợi](#22-kết-quả-mong-đợi)
+- [3. Bài toán và phương pháp](#3-bài-toán-và-phương-pháp)
+  - [3.1. Bài toán NER và NER zero-shot](#31-bài-toán-ner-và-ner-zero-shot)
+  - [3.2. Ý tưởng của GLiNER](#32-ý-tưởng-của-gliner)
+  - [3.3. Dữ liệu huấn luyện và các cấu hình trong paper](#33-dữ-liệu-huấn-luyện-và-các-cấu-hình-trong-paper)
+- [4. Yêu cầu trước khi bắt đầu](#4-yêu-cầu-trước-khi-bắt-đầu)
+  - [4.1. Phần cứng và phần mềm](#41-phần-cứng-và-phần-mềm)
+  - [4.2. Kiểm tra GPU và driver](#42-kiểm-tra-gpu-và-driver)
+- [5. Cài đặt môi trường và thư viện](#5-cài-đặt-môi-trường-và-thư-viện)
+  - [5.1. Cấu trúc thư mục](#51-cấu-trúc-thư-mục)
+  - [5.2. Lấy code](#52-lấy-code)
+  - [5.3. Tạo và bật môi trường ảo](#53-tạo-và-bật-môi-trường-ảo)
+  - [5.4. Cài PyTorch bản GPU](#54-cài-pytorch-bản-gpu)
+  - [5.5. Cài các thư viện còn lại](#55-cài-các-thư-viện-còn-lại)
+  - [5.6. (Tuỳ chọn) Thử cài đặt bằng một câu ví dụ](#56-tuỳ-chọn-thử-cài-đặt-bằng-một-câu-ví-dụ)
+- [6. Thiết lập dữ liệu](#6-thiết-lập-dữ-liệu)
+  - [6.1. Nguồn dữ liệu](#61-nguồn-dữ-liệu)
+  - [6.2. Tải và giải nén](#62-tải-và-giải-nén)
+  - [6.3. Chọn 7 bộ cần dùng](#63-chọn-7-bộ-cần-dùng)
+  - [6.4. Chép 7 bộ vào đúng chỗ](#64-chép-7-bộ-vào-đúng-chỗ)
+  - [6.5. Đối chiếu dữ liệu với paper (tuỳ chọn)](#65-đối-chiếu-dữ-liệu-với-paper-tuỳ-chọn)
+  - [6.6. Định dạng dữ liệu](#66-định-dạng-dữ-liệu)
+  - [6.7. Xem một mẫu thật trong dữ liệu](#67-xem-một-mẫu-thật-trong-dữ-liệu)
+- [7. Chạy thực nghiệm](#7-chạy-thực-nghiệm)
+  - [7.1. Luồng chạy của `eval.py`](#71-luồng-chạy-của-evalpy)
+  - [7.2. Vá hai lỗi của code gốc](#72-vá-hai-lỗi-của-code-gốc)
+  - [7.3. Chạy thử nhanh trên một bộ (khuyên làm trước)](#73-chạy-thử-nhanh-trên-một-bộ-khuyên-làm-trước)
+  - [7.4. Chạy đánh giá đầy đủ](#74-chạy-đánh-giá-đầy-đủ)
+  - [7.5. (Tuỳ chọn) Chạy các cỡ khác](#75-tuỳ-chọn-chạy-các-cỡ-khác)
+- [8. Input, output và cách tính điểm](#8-input-output-và-cách-tính-điểm)
+  - [8.1. Input](#81-input)
+  - [8.2. Output](#82-output)
+  - [8.3. Cách tính điểm](#83-cách-tính-điểm)
+  - [8.4. Cách đọc kết quả](#84-cách-đọc-kết-quả)
+- [9. Quá trình thực nghiệm của nhóm](#9-quá-trình-thực-nghiệm-của-nhóm)
+  - [9.1. Các bước](#91-các-bước)
+  - [9.2. Các kiểm tra thêm](#92-các-kiểm-tra-thêm)
+- [10. Kết quả chi tiết và nhận xét](#10-kết-quả-chi-tiết-và-nhận-xét)
+  - [10.1. GLiNER-S từng bộ](#101-gliner-s-từng-bộ)
+  - [10.2. Nhận xét](#102-nhận-xét)
+  - [10.3. Các cỡ khác (M và L)](#103-các-cỡ-khác-m-và-l)
+- [11. Lỗi thường gặp](#11-lỗi-thường-gặp)
+  - [11.1. Bảng lỗi](#111-bảng-lỗi)
+  - [11.2. Tự chẩn đoán nhanh](#112-tự-chẩn-đoán-nhanh)
+- [12. Câu hỏi thường gặp](#12-câu-hỏi-thường-gặp)
+- [13. Hạn chế](#13-hạn-chế)
+- [14. Ghi nhận nguồn và thành viên](#14-ghi-nhận-nguồn-và-thành-viên)
+  - [14.1. Nguồn](#141-nguồn)
+  - [14.2. Thành viên nhóm](#142-thành-viên-nhóm)
 
 ---
 
-## 1. Kết quả
+## 1. Cách đọc README này
 
-| | Paper (Bảng 1) | Nhóm chạy lại | Lệch |
-|---|---|---|---|
-| **GLiNER-S**, F1 trung bình 7 bộ OOD | 52.7 | **53.3** | +0.6 |
-
-Model `urchade/gliner_small-v1` · ngưỡng 0.5 · F1 theo khớp chính xác (exact match) · chạy ngày 06/12/2026. Bảng từng bộ ở [mục 10](#10-kết-quả-chi-tiết-và-nhận-xét).
+| Bạn muốn                                        | Đọc mục  |
+| ----------------------------------------------- | -------- |
+| Chạy lại ngay                                   | 2        |
+| Hiểu từng bước cài đặt và dữ liệu               | 4, 5, 6  |
+| Hiểu code chạy thế nào và điểm được tính ra sao | 7.1 và 8 |
+| Xem kết quả chi tiết và so sánh với paper       | 10       |
+| Gặp lỗi                                         | 11 và 12 |
 
 ---
 
-## 2. Tóm tắt nhanh: toàn bộ lệnh theo thứ tự
+## 2. Tóm tắt nhanh
+
+### 2.1. Toàn bộ lệnh theo thứ tự
 
 Dùng **PowerShell**. Mỗi lệnh gõ **một dòng**, nhấn Enter rồi mới gõ lệnh sau. Chi tiết và cách kiểm tra từng bước ở các mục 5, 6, 7.
 
@@ -68,15 +111,24 @@ mkdir logs
 python eval.py --model urchade/gliner_small-v1 --log_dir logs
 ```
 
-Kết quả nằm ở `logs\tables.txt` và `logs\results.txt`. F1 trung bình phải xấp xỉ **53.3**.
+### 2.2. Kết quả mong đợi
+
+- Thanh tiến độ cuối ghi `7/7`, chạy khoảng 1 phút trên máy nhóm (chưa tính thời gian tải model lần đầu).
+- `logs\tables.txt` có bảng "Table for zero-shot benchmark" với `Average` xấp xỉ **53.3**.
+- Nếu chỉ đặt `mit-movie` để chạy thử (mục 7.3): F1 xấp xỉ **43.05**.
+- Máy khác có thể lệch vài phần mười điểm do khác phiên bản thư viện và phần cứng, đó là bình thường.
 
 ---
 
 ## 3. Bài toán và phương pháp
 
-**Named Entity Recognition (NER)** là tìm trong câu các đoạn văn chỉ thực thể (người, tổ chức, địa điểm...). NER truyền thống chỉ nhận diện được tập nhãn cố định lúc huấn luyện. **GLiNER** nhận diện được **nhãn bất kỳ do người dùng đưa vào lúc dự đoán** (zero-shot), bằng một mô hình nhỏ (encoder hai chiều như DeBERTa-v3), thay vì dùng LLM lớn.
+### 3.1. Bài toán NER và NER zero-shot
 
-**Cách hoạt động (theo paper):**
+**Named Entity Recognition (NER)** là tìm trong câu các đoạn văn chỉ thực thể (người, tổ chức, địa điểm, tên phim...). NER truyền thống chỉ nhận diện được tập nhãn cố định lúc huấn luyện. **NER zero-shot** nhận diện được cả những nhãn **chưa từng thấy lúc huấn luyện**, do người dùng đưa vào lúc dự đoán.
+
+### 3.2. Ý tưởng của GLiNER
+
+GLiNER dùng một mô hình nhỏ (encoder hai chiều như DeBERTa-v3) thay vì LLM lớn. Theo paper:
 
 1. Ghép các tên nhãn và câu cần xử lý thành một chuỗi duy nhất:
    `[ENT] person [ENT] location [ENT] organization [SEP] Alain Farley works at McGill University`
@@ -89,38 +141,48 @@ Nhãn + Câu ──► Encoder (DeBERTa-v3) ──► vector nhãn  ┐
                                     └─► vector span  ┴─► sigmoid(tích vô hướng) ──► lọc > 0.5 ──► thực thể
 ```
 
-**Ba cấu hình trong paper:** GLiNER-S, -M, -L (DeBERTa-v3 cỡ small, base, large). Nhóm chọn **S** vì phần cứng giới hạn.
+### 3.3. Dữ liệu huấn luyện và các cấu hình trong paper
+
+- Tác giả huấn luyện GLiNER trên bộ **Pile-NER** (44.889 đoạn văn sau khi lọc, khoảng 240 nghìn thực thể, 13 nghìn loại thực thể), tối đa 30.000 bước. Theo paper, cỡ L mất khoảng 5 giờ trên một GPU A100. **Nhóm không huấn luyện lại.**
+- Ba cấu hình **S, M, L** dùng DeBERTa-v3 cỡ small, base, large. Paper ghi số tham số lần lượt là 50M, 90M và 0.3B (con số trên trang model Hugging Face khác, nhóm chưa kiểm chứng nguyên nhân).
+- Nhóm chọn **S** vì phần cứng giới hạn.
 
 ---
 
 ## 4. Yêu cầu trước khi bắt đầu
 
-| Cần có | Ghi chú |
-|---|---|
-| Windows (nhóm dùng Windows 11) | Lệnh trong README là PowerShell. Xem ghi chú Linux ở mục 12 |
-| **GPU NVIDIA** và driver mới | **Bắt buộc**: `eval.py` của code gốc gọi `.to("cuda:0")`. Nhóm chạy được trên RTX 3050 Laptop 6 GB |
-| Python 3.11 | Tải ở python.org, khi cài **tích "Add python.exe to PATH"** |
-| Git | Tải ở git-scm.com, cài với tuỳ chọn mặc định |
-| Kết nối Internet | Tải PyTorch (~2 GB), model (~600 MB), dữ liệu |
-| Thời gian | Cài đặt và tải: tuỳ mạng. Chạy đánh giá 7 bộ: khoảng 1 phút trên máy nhóm |
+### 4.1. Phần cứng và phần mềm
 
-Kiểm tra GPU và driver trước khi cài PyTorch:
+| Cần có                         | Ghi chú                                                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Windows (nhóm dùng Windows 11) | Lệnh trong README là PowerShell. Xem ghi chú Linux ở mục 13                                        |
+| **GPU NVIDIA** và driver mới   | **Bắt buộc**: `eval.py` của code gốc gọi `.to("cuda:0")`. Nhóm chạy được trên RTX 3050 Laptop 6 GB |
+| Python 3.11                    | Tải ở python.org, khi cài **tích "Add python.exe to PATH"**                                        |
+| Git                            | Tải ở git-scm.com, cài với tuỳ chọn mặc định                                                       |
+| Kết nối Internet               | Tải PyTorch (~2 GB), model (~600 MB), dữ liệu                                                      |
+| Thời gian                      | Cài đặt và tải: tuỳ mạng. Chạy đánh giá 7 bộ: khoảng 1 phút trên máy nhóm                          |
+
+### 4.2. Kiểm tra GPU và driver
+
+Trước khi cài PyTorch, gõ:
 
 ```powershell
 nvidia-smi
 ```
 
-Phải hiện bảng có tên card và dòng `CUDA Version: xx.x` (ở góc trên bên phải). Số này là phiên bản CUDA **cao nhất** driver hỗ trợ. Bản PyTorch bạn cài phải dùng CUDA **không cao hơn** số này, nếu không `torch.cuda.is_available()` sẽ ra `False`. Nếu thấp, cập nhật driver ở nvidia.com/drivers.
+Phải hiện bảng có tên card và dòng `CUDA Version: xx.x` (góc trên bên phải). Số này là phiên bản CUDA **cao nhất** driver hỗ trợ. Bản PyTorch bạn cài phải dùng CUDA **không cao hơn** số này, nếu không `torch.cuda.is_available()` sẽ ra `False`. Nếu driver cũ, cập nhật ở nvidia.com/drivers và khởi động lại máy.
 
 ---
 
 ## 5. Cài đặt môi trường và thư viện
 
-### 5.1. Cấu trúc thư mục làm việc
+### 5.1. Cấu trúc thư mục
+
+Thư mục làm việc (tạo ở mục 5.2 và 5.3):
 
 ```
 C:\gliner-work\
-├── .venv\                  # môi trường ảo Python (tạo ở bước 5.3)
+├── .venv\                  # môi trường ảo Python
 ├── nlp-gliner-project\     # repo này
 └── GLiNER-official\        # code gốc của tác giả
 ```
@@ -168,7 +230,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ### 5.4. Cài PyTorch bản GPU
 
-Vào https://pytorch.org/get-started/locally, chọn **Stable → Windows → Pip → Python → CUDA** (chọn bản CUDA phù hợp driver, xem mục 4) rồi chạy lệnh trang đó đưa ra. Nhóm đã dùng:
+Vào https://pytorch.org/get-started/locally, chọn **Stable → Windows → Pip → Python → CUDA** (bản CUDA phù hợp driver, xem mục 4.2) rồi chạy lệnh trang đó đưa ra. Nhóm đã dùng:
 
 ```powershell
 pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132
@@ -188,14 +250,14 @@ Kết quả của nhóm: `2.15.0+cu132 True`.
 pip install -r nlp-gliner-project\requirements.txt
 ```
 
-`requirements.txt` ghi phiên bản chính xác các thư viện nhóm đã dùng (không gồm `torch`/`torchvision`, vì phải cài riêng ở bước 5.4). Các phiên bản chính: `gliner` 0.2.30, `transformers` 5.22.2, `huggingface_hub` 2.6.0, `tokenizers` 0.23.3, `numpy` 2.4.6, `sentencepiece` 0.2.3, `protobuf` 7.36.2, `tiktoken` 0.14.0. Các thư viện chính và nơi tải:
+`requirements.txt` ghi phiên bản chính xác các thư viện nhóm đã dùng (không gồm `torch`/`torchvision`, vì phải cài riêng ở mục 5.4). Các phiên bản chính: `gliner` 0.2.30, `transformers` 5.22.2, `huggingface_hub` 2.6.0, `tokenizers` 0.23.3, `numpy` 2.4.6, `sentencepiece` 0.2.3, `protobuf` 7.36.2, `tiktoken` 0.14.0. Các thư viện chính và nơi tải:
 
-| Thư viện | Nguồn | Vai trò |
-|---|---|---|
-| PyTorch | https://pytorch.org/get-started/locally | Tính toán, chạy trên GPU |
-| `gliner` | https://pypi.org/project/gliner/ | Thư viện và model GLiNER |
-| `transformers`, `huggingface_hub` | PyPI (được `gliner` kéo theo) | Nạp DeBERTa-v3 và tải model từ Hugging Face |
-| `sentencepiece`, `protobuf`, `tiktoken` | PyPI | Đọc từ điển (tokenizer) của DeBERTa-v3. Thiếu sẽ báo lỗi khi nạp model |
+| Thư viện                                | Nguồn                                   | Vai trò                                                                |
+| --------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| PyTorch                                 | https://pytorch.org/get-started/locally | Tính toán, chạy trên GPU                                               |
+| `gliner`                                | https://pypi.org/project/gliner/        | Thư viện và model GLiNER                                               |
+| `transformers`, `huggingface_hub`       | PyPI (được `gliner` kéo theo)           | Nạp DeBERTa-v3 và tải model từ Hugging Face                            |
+| `sentencepiece`, `protobuf`, `tiktoken` | PyPI                                    | Đọc từ điển (tokenizer) của DeBERTa-v3. Thiếu sẽ báo lỗi khi nạp model |
 
 Model `urchade/gliner_small-v1` được **tự tải từ Hugging Face** (https://huggingface.co/urchade/gliner_small-v1) vào lần chạy đầu tiên (~600 MB), không cần tải tay.
 
@@ -249,19 +311,19 @@ Nếu link không còn dùng được, vào README của repo InstructUIE (phầ
 
 Paper đánh giá zero-shot trên **7 bộ** của Bảng 1 (OOD NER Benchmark). Các bộ còn lại trong `NER` **không cần**.
 
-| Bộ dữ liệu | Số câu test | Đối chiếu với paper |
-|---|---|---|
-| `CrossNER_AI` | 431 | khớp Bảng 6 |
-| `CrossNER_literature` | 416 | khớp Bảng 6 |
-| `CrossNER_music` | 465 | khớp Bảng 6 |
-| `CrossNER_politics` | 650 | khớp Bảng 6 |
-| `CrossNER_science` | 543 | khớp Bảng 6 |
-| `mit-movie` | 2442 | paper không ghi |
-| `mit-restaurant` | 1520 | paper không ghi |
+| Bộ dữ liệu            | Số câu test | Đối chiếu với paper |
+| --------------------- | ----------- | ------------------- |
+| `CrossNER_AI`         | 431         | khớp Bảng 6         |
+| `CrossNER_literature` | 416         | khớp Bảng 6         |
+| `CrossNER_music`      | 465         | khớp Bảng 6         |
+| `CrossNER_politics`   | 650         | khớp Bảng 6         |
+| `CrossNER_science`    | 543         | khớp Bảng 6         |
+| `mit-movie`           | 2442        | paper không ghi     |
+| `mit-restaurant`      | 1520        | paper không ghi     |
 
 ### 6.4. Chép 7 bộ vào đúng chỗ
 
-`eval.py` mặc định đọc dữ liệu ở `data\ie_data\NER\` **bên trong** thư mục `GLiNER-official`, và chạy **tất cả** thư mục trong đó. Vì vậy chỉ đặt đúng 7 bộ này. Sửa hai dòng đầu cho đúng đường dẫn máy bạn (`$src` là thư mục `NER` vừa giải nén), rồi chạy từ `C:\gliner-work`:
+`eval.py` mặc định đọc dữ liệu ở `data\ie_data\NER\` **bên trong** thư mục `GLiNER-official`, và chạy **tất cả** thư mục trong đó (trừ thư mục có chữ `sample_` trong tên). Vì vậy chỉ đặt đúng 7 bộ này. Sửa hai dòng đầu cho đúng đường dẫn máy bạn (`$src` là thư mục `NER` vừa giải nén), rồi chạy từ `C:\gliner-work`:
 
 ```powershell
 $src = "$env:USERPROFILE\Downloads\IE_INSTRUCTIONS\NER"
@@ -286,7 +348,7 @@ GLiNER-official\data\ie_data\NER\
 python nlp-gliner-project\original_gliner\count_test.py
 ```
 
-Output: mỗi dòng là tên bộ và số câu test. Số của 5 bộ CrossNER phải khớp bảng ở 6.3 (431, 416, 465, 650, 543).
+Output: mỗi dòng là tên bộ và số câu test. Số của 5 bộ CrossNER phải khớp bảng ở mục 6.3 (431, 416, 465, 650, 543).
 
 ### 6.6. Định dạng dữ liệu
 
@@ -368,16 +430,42 @@ Sau khi xử lý bởi process() của code gốc:
 ### 7.1. Luồng chạy của `eval.py`
 
 ```
-eval.py --model <tên model> --log_dir <thư mục log> --data <thư mục dữ liệu>
-  │
-  ├─ nạp model GLiNER và chuyển lên GPU (cuda:0)
-  └─ get_for_all_path(...)  — lặp qua từng thư mục bộ dữ liệu trong --data:
-        ├─ đọc test.json và labels.json, đổi sang chỉ số từ bằng process()
-        ├─ model.evaluate(câu test, các nhãn trong labels.json, threshold=0.5, batch_size=12)
-        └─ ghi P / R / F1 vào results.txt; cuối cùng ghi bảng tổng hợp vào tables.txt
+python eval.py --model urchade/gliner_small-v1 --log_dir logs
+   │
+   ▼
+eval.py ──► nạp model lên GPU ──► get_for_all_path()   [evaluate_ner.py]
+                                        │ lặp qua từng bộ dữ liệu
+                                        ▼
+                                  get_for_one_path()   [evaluate_ner.py]
+                                        │ đọc dữ liệu → process() → model.evaluate()   [model.py]
+                                        ▼
+                                  BaseNEREvaluator     [evaluator.py] → Precision, Recall, F1
+                                        │
+                                        ▼
+                              ghi results.txt và tables.txt
 ```
 
-Tham số: `--model` mặc định là thư mục `logs/model_12000` (không có sẵn) nên **luôn truyền `--model`**; `--log_dir` là thư mục ghi kết quả; `--data` mặc định `data/ie_data/NER/` (đúng nơi mục 6.4 đặt dữ liệu, nên không cần truyền). Khi chạy `eval.py` từ trong `GLiNER-official`, Python dùng **mã nguồn trong thư mục đó** (không phải bản `gliner` cài bằng pip).
+**Giải thích từng bước:**
+
+1. **`eval.py`** (file ngắn, 20 dòng). Đọc 3 tham số `--model`, `--log_dir`, `--data`. Dòng `GLiNER.from_pretrained(...).to("cuda:0")` tải model (lần đầu từ Hugging Face), nạp trọng số và bộ tách từ rồi chuyển lên GPU. Dòng `get_for_all_path(model, -1, ...)` giao việc cho hàm đánh giá; số `-1` chỉ là nhãn "step" ghi vào log (không huấn luyện nên là -1).
+2. **`get_for_all_path`** (`gliner\evaluation\evaluate_ner.py`).
+   - Liệt kê mọi thư mục con của `--data` (mỗi thư mục là một bộ dữ liệu), bỏ qua thư mục có chữ `sample_` trong tên.
+   - Ghi dòng `####...` và `step: -1` vào `results.txt` (ghi nối tiếp).
+   - Với từng bộ: gọi `get_for_one_path`, ghi kết quả vào `results.txt`.
+   - **Phân nhóm theo tên:** tên nằm trong danh sách 7 bộ zero-shot (`mit-movie`, `mit-restaurant`, 5 bộ `CrossNER_*`) thì vào nhóm zero-shot, còn lại vào nhóm "các bộ khác".
+   - Cuối cùng tính trung bình mỗi nhóm và ghi `tables.txt`.
+3. **`get_for_one_path`** (cùng file).
+   - Đọc `test.json` và `labels.json`.
+   - Gọi `process()` để đổi đáp án từ vị trí ký tự sang vị trí từ (xem mục 6.6).
+   - Chọn kiểu NER: `flat_ner=True` (thực thể không chồng lên nhau), trừ bộ có chữ `ACE`, `GENIA`, `Corpus` trong tên (không liên quan tới 7 bộ này).
+   - Gọi `model.evaluate(..., threshold=0.5, batch_size=12, entity_types=nhãn của bộ)`.
+4. **`model.evaluate`** (`gliner\model.py`). Chia các câu test thành lô 12 câu. Với mỗi câu, model nhận câu cùng **toàn bộ nhãn** của bộ đó, tính điểm cho mọi đoạn × mọi nhãn, giữ các đoạn điểm trên 0.5 rồi chọn các đoạn không chồng nhau. Kết quả là danh sách dự đoán dạng `(từ bắt đầu, từ kết thúc, nhãn)`.
+5. **Bộ tính điểm** (`gliner\evaluation\evaluator.py`). So dự đoán với đáp án và tính Precision, Recall, F1 (cách tính ở mục 8.3).
+6. **Ghi kết quả**: `results.txt` (từng bộ) và `tables.txt` (bảng tổng hợp).
+
+**Hai lỗi của code gốc nằm ở bước 2:** phân nhóm theo tên (lỗi nhận sai tên trên Windows) và tính trung bình nhóm trống (lỗi chia cho 0). Xem mục 7.2.
+
+Khi chạy `eval.py` từ trong `GLiNER-official`, Python dùng **mã nguồn trong thư mục đó** (không phải bản `gliner` cài bằng pip).
 
 ### 7.2. Vá hai lỗi của code gốc
 
@@ -396,7 +484,7 @@ Script in ra từng chỗ `ĐÃ VÁ`. Chạy lại lần nữa vẫn an toàn (b
 
 ### 7.3. Chạy thử nhanh trên một bộ (khuyên làm trước)
 
-Tạm đặt **chỉ `mit-movie`** trong `data\ie_data\NER\` (cất các bộ khác ra chỗ khác), rồi chạy lệnh ở 7.4. Kết quả của nhóm: `mit-movie` **P 50.80%, R 37.35%, F1 43.05%**. Chạy đúng và ra gần số này thì cả môi trường, dữ liệu, bản vá đều ổn. Sau đó đặt đủ 7 bộ để chạy chính thức.
+Tạm đặt **chỉ `mit-movie`** trong `data\ie_data\NER\` (cất các bộ khác ra chỗ khác), rồi chạy lệnh ở mục 7.4. Kết quả của nhóm: `mit-movie` **P 50.80%, R 37.35%, F1 43.05%**. Chạy đúng và ra gần số này thì cả môi trường, dữ liệu, bản vá đều ổn. Sau đó đặt đủ 7 bộ để chạy chính thức.
 
 ### 7.4. Chạy đánh giá đầy đủ
 
@@ -408,17 +496,34 @@ mkdir logs
 python eval.py --model urchade/gliner_small-v1 --log_dir logs
 ```
 
-- Lần đầu máy tải model (~600 MB). Chạy xong 7 bộ khoảng 1 phút trên máy nhóm.
-- Thanh tiến độ cuối phải ghi `7/7`.
+- Tham số `--model` mặc định trỏ tới một thư mục không có sẵn (`logs/model_12000`) nên **luôn phải truyền `--model`**. Tham số `--data` có mặc định `data/ie_data/NER/` (đúng nơi mục 6.4 đặt dữ liệu), không cần truyền.
+- Lần đầu máy tải model (~600 MB). Chạy xong 7 bộ khoảng 1 phút trên máy nhóm. Thanh tiến độ cuối phải ghi `7/7`.
 - File log được **ghi nối tiếp**. Muốn chạy lại, dùng thư mục log mới (nhớ `mkdir` trước) hoặc xoá log cũ.
+
+### 7.5. (Tuỳ chọn) Chạy các cỡ khác
+
+Nhóm cũng chạy thử cỡ M và L. Nhớ `mkdir` thư mục log trước mỗi lần:
+
+```powershell
+mkdir logs_medium
+python eval.py --model urchade/gliner_medium-v1 --log_dir logs_medium
+mkdir logs_large
+python eval.py --model urchade/gliner_large-v1 --log_dir logs_large
+```
+
+Cỡ L tải model lớn hơn nhiều. Kết quả ở mục 10.3.
 
 ---
 
-## 8. Input, output và cách đọc kết quả
+## 8. Input, output và cách tính điểm
 
-**Input:** tên model (`urchade/gliner_small-v1`) và 7 thư mục dữ liệu (mục 6). Với mỗi câu test, model nhận câu cùng toàn bộ nhãn trong `labels.json` của bộ đó và trả về các đoạn thực thể kèm nhãn.
+### 8.1. Input
 
-**Output:** hai file trong thư mục `--log_dir`.
+Tên model (`urchade/gliner_small-v1`) và 7 thư mục dữ liệu (mục 6). Với mỗi câu test, model nhận **câu** cùng **toàn bộ nhãn** trong `labels.json` của bộ đó.
+
+### 8.2. Output
+
+Hai file trong thư mục `--log_dir`.
 
 `results.txt` ghi từng bộ với Precision, Recall, F1. Trích từ log của nhóm:
 
@@ -444,11 +549,36 @@ mit-restaurant      : 30.6%
 Average             : 53.3%
 ```
 
-**Chỉ số:** F1 tính theo **khớp chính xác** (cả ranh giới lẫn loại thực thể phải đúng), theo cách đánh giá của paper. Chạy ở máy khác có thể lệch nhẹ vài phần mười điểm do khác phiên bản thư viện, đó là bình thường.
+### 8.3. Cách tính điểm
+
+Một dự đoán chỉ được tính là **đúng** khi **nhãn, vị trí bắt đầu và vị trí kết thúc đều trùng đáp án** (khớp chính xác, theo cách đánh giá của paper). Trên **toàn bộ câu test của một bộ**, đếm:
+
+- **TP**: số dự đoán đúng
+- **Precision** = TP ÷ số dự đoán
+- **Recall** = TP ÷ số đáp án thật
+- **F1** = 2 · P · R ÷ (P + R)
+
+(Gộp mọi thực thể của bộ rồi mới chia, gọi là micro-average.)
+
+**Ví dụ nhỏ:** có 10 đáp án thật, model đoán 8 thực thể, trong đó 6 đúng thì P = 6/8 = 75%, R = 6/10 = 60%, F1 = 66.7%.
+
+**Ví dụ với số thật** (`mit-movie`): P = 50.80%, R = 37.35% thì F1 = 2 · 0.508 · 0.3735 ÷ 0.8815 = **43.05%**. Vì P lớn hơn R nên số dự đoán ít hơn số đáp án: model chỉ đoán ra khoảng 73% số thực thể thật (R ÷ P = 0.735).
+
+**Đoán gần đúng vẫn bị tính sai:** đáp án là `McGill University` mà model đoán `McGill` thì ranh giới khác, tính là sai.
+
+Dòng `Average` trong `tables.txt` là **trung bình cộng F1 của 7 bộ**. (Trung bình 7 số F1 trong Bảng 1 của paper cho GLiNER-S cũng ra đúng 52.7.)
+
+### 8.4. Cách đọc kết quả
+
+- Chỉ xem phần "Table for zero-shot benchmark". Dòng `Average : 0.0%` ở bảng "all datasets except crossNER" không có ý nghĩa (mục 7.2).
+- Muốn biết model bỏ sót hay đoán nhầm, so Precision và Recall trong `results.txt`: P cao hơn R nghĩa là model **bỏ sót** nhiều hơn là đoán nhầm.
+- Chạy ở máy khác có thể lệch vài phần mười điểm, đó là bình thường.
 
 ---
 
 ## 9. Quá trình thực nghiệm của nhóm
+
+### 9.1. Các bước
 
 1. **Chọn cấu hình.** Paper có ba cỡ (S, M, L). Nhóm chọn **S** theo hướng dẫn của giảng viên (chọn cấu hình đơn giản nhất do giới hạn phần cứng).
 2. **Chọn dữ liệu.** Dùng 7 bộ OOD ở Bảng 1 của paper, là bộ nhẹ nhất trong các benchmark của paper.
@@ -456,76 +586,130 @@ Average             : 53.3%
 4. **Chạy `eval.py`.** Gặp và xử lý các lỗi ở mục 11 (PyTorch bản CPU, thiếu thư viện tokenizer, thiếu thư mục log, hai lỗi trong `evaluate_ner.py`).
 5. **Đối chiếu dữ liệu:** số câu test CrossNER khớp Bảng 6 của paper.
 6. **Thu kết quả** và so với Bảng 1 (mục 10).
-7. **Kiểm tra thêm nguyên nhân lệch** (mục 10): thử tên model khác và bản trọng số cũ hơn của cùng repo.
+7. **Chạy thêm** cỡ M, L và các kiểm tra ở mục 9.2.
+
+### 9.2. Các kiểm tra thêm
+
+- Chạy với tên model `urchade/gliner_small`: kết quả **giống hệt** `gliner_small-v1`.
+- Chạy với một bản trọng số cũ hơn của `gliner_small-v1` (file 664 MB): F1 trung bình **50.7**, tức hai checkpoint công khai của cùng repo chênh nhau 2.6 điểm. Bản trọng số cũ có thể không nạp đúng kiến trúc của code mới, nên nhóm không dùng nó làm kết quả chính.
+- Đối chiếu số câu test của dữ liệu với Bảng 6 của paper (mục 6.3).
 
 ---
 
 ## 10. Kết quả chi tiết và nhận xét
 
+### 10.1. GLiNER-S từng bộ
+
 Model `urchade/gliner_small-v1`, ngưỡng 0.5, khớp chính xác. Log gốc: [`original_gliner/results_small_v1/`](original_gliner/results_small_v1/).
 
-| Dataset | Precision | Recall | F1 (nhóm) | F1 (paper) | Lệch |
-|---|---|---|---|---|---|
-| MIT Movie | 50.80 | 37.35 | 43.05 | 46.9 | −3.8 |
-| MIT Restaurant | 36.23 | 26.51 | 30.61 | 33.3 | −2.7 |
-| CrossNER AI | 49.06 | 50.50 | 49.77 | 50.7 | −0.9 |
-| CrossNER Literature | 65.56 | 60.23 | 62.78 | 60.0 | +2.8 |
-| CrossNER Music | 66.45 | 65.90 | 66.17 | 60.9 | +5.3 |
-| CrossNER Politics | 63.75 | 64.31 | 64.03 | 61.5 | +2.5 |
-| CrossNER Science | 57.23 | 56.77 | 57.00 | 55.6 | +1.4 |
-| **Trung bình** | | | **53.3** | **52.7** | **+0.6** |
+| Dataset             | Precision | Recall | F1 (nhóm) | F1 (paper) | Lệch |
+| ------------------- | --------- | ------ | --------- | ---------- | ---- |
+| MIT Movie           | 50.80     | 37.35  | 43.05     | 46.9       | −3.8 |
+| MIT Restaurant      | 36.23     | 26.51  | 30.61     | 33.3       | −2.7 |
+| CrossNER AI         | 49.06     | 50.50  | 49.77     | 50.7       | −0.9 |
+| CrossNER Literature | 65.56     | 60.23  | 62.78     | 60.0       | +2.8 |
+| CrossNER Music      | 66.45     | 65.90  | 66.17     | 60.9       | +5.3 |
+| CrossNER Politics   | 63.75     | 64.31  | 64.03     | 61.5       | +2.5 |
+| CrossNER Science    | 57.23     | 56.77  | 57.00     | 55.6       | +1.4 |
+| **Trung bình**      |           |        | **53.3**  | **52.7**   | +0.6 |
 
-**Nhận xét**
+### 10.2. Nhận xét
 
-- Trung bình F1 sát paper. Từng bộ lệch từ −3.8 đến +5.3 điểm, có bộ cao hơn, có bộ thấp hơn.
+- Trung bình F1 sát paper (chênh +0.6). Từng bộ chênh từ −3.8 đến +5.3 điểm: ba bộ thấp hơn paper (Movie, Restaurant, AI), bốn bộ cao hơn (Literature, Music, Politics, Science).
 - Ở hai bộ MIT, Recall thấp hơn Precision rõ rệt: model **bỏ sót** nhiều thực thể hơn là đoán nhầm.
-- **Nguyên nhân độ lệch chưa được kiểm chứng.** Nhóm đã thử:
-  - tên model `urchade/gliner_small`: kết quả **giống hệt**;
-  - bản trọng số cũ hơn của `gliner_small-v1` (664 MB): trung bình **50.7**. Hai checkpoint công khai chênh nhau 2.6 điểm, cùng cỡ với độ lệch so với paper. Nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện, nhưng **chưa đủ cơ sở khoa học khẳng được**.
-- Nhóm cũng chạy thử GLiNER-M và GLiNER-L cục bộ (F1 trung bình 54.2 và 59.5; paper: 55.4 và 60.9). Thứ tự S < M < L giống paper. Log của hai cỡ này không đưa vào repo.
+- **Nguyên nhân các chênh lệch chưa được kiểm chứng.** Các điều nhóm đã kiểm tra: số câu test CrossNER khớp Bảng 6 của paper; tên model khác (`gliner_small`) cho kết quả giống hệt; một bản trọng số cũ hơn cho kết quả khác (50.7), nghĩa là các checkpoint công khai của cùng repo đã chênh nhau 2.6 điểm, cùng cỡ với độ chênh so với paper. Từ đó nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện, nhưng **chưa xác nhận được**.
+
+### 10.3. Các cỡ khác (M và L)
+
+F1 từng bộ, nhóm chạy cục bộ so với Bảng 1 của paper:
+
+| Dataset             | Paper M  | Nhóm M   | Paper L  | Nhóm L   |
+| ------------------- | -------- | -------- | -------- | -------- |
+| MIT Movie           | 42.9     | 46.8     | 57.2     | 48.6     |
+| MIT Restaurant      | 37.3     | 31.7     | 42.9     | 39.3     |
+| CrossNER AI         | 51.8     | 51.9     | 57.2     | 57.2     |
+| CrossNER Literature | 59.7     | 59.5     | 64.4     | 63.7     |
+| CrossNER Music      | 69.4     | 66.4     | 69.6     | 69.6     |
+| CrossNER Politics   | 68.6     | 67.3     | 72.6     | 72.5     |
+| CrossNER Science    | 58.1     | 55.9     | 62.6     | 65.3     |
+| **Trung bình**      | **55.4** | **54.2** | **60.9** | **59.5** |
+
+- Thứ tự S (53.3) < M (54.2) < L (59.5) giống paper (52.7 < 55.4 < 60.9).
+- Cỡ L: năm bộ CrossNER rất sát paper (AI và Music trùng, Politics lệch 0.1). Lệch lớn nhất là **MIT Movie** (thấp hơn paper 8.6 điểm) và MIT Restaurant (thấp hơn 3.6 điểm). MIT Restaurant thấp hơn paper ở cả ba cỡ, nên có thể là hiện tượng có hệ thống liên quan tới bộ MIT, nhưng nhóm chưa kiểm chứng.
+- Log của M và L không đưa vào repo.
 
 ---
 
 ## 11. Lỗi thường gặp
 
+### 11.1. Bảng lỗi
+
 Đây là các lỗi nhóm đã gặp thật khi chạy trên Windows.
 
-| Triệu chứng | Nguyên nhân | Cách xử lý |
-|---|---|---|
-| `running scripts is disabled` khi `activate` | PowerShell chặn script | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, rồi `activate` lại |
-| `torch.cuda.is_available()` ra `False`, phiên bản có `+cpu` | Cài nhầm PyTorch bản CPU | Gỡ `torch`, cài lại bản CUDA theo pytorch.org; cập nhật driver NVIDIA nếu driver quá cũ so với bản CUDA |
-| `ValueError: tiktoken is required ...` hoặc báo thiếu `protobuf` khi nạp model | Thiếu thư viện đọc tokenizer | `pip install sentencepiece protobuf tiktoken` |
-| `FileNotFoundError: ... results.txt` | Thư mục `--log_dir` chưa tồn tại | `mkdir <tên-thư-mục-log>` trước khi chạy |
-| `eval.py: error: argument --data: expected one argument` | Dòng lệnh bị ngắt xuống dòng khi dán | Gõ cả lệnh trên **một dòng**, hoặc bỏ `--data` vì đã có mặc định |
-| `ZeroDivisionError` trong `evaluate_ner.py` | Hai lỗi của code gốc (mục 7.2) | Chạy `apply_patch.py` |
-| `'python' is not recognized` hoặc thiếu module | Chưa bật môi trường ảo | Chạy lại `.venv\Scripts\activate` (đầu dòng phải có `(.venv)`) |
-| `Repository Not Found` khi tải model | Sai tên model | Dùng đúng `urchade/gliner_small-v1` |
+| Triệu chứng                                                                    | Nguyên nhân                          | Cách xử lý                                                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `running scripts is disabled` khi `activate`                                   | PowerShell chặn script               | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, rồi `activate` lại                               |
+| `torch.cuda.is_available()` ra `False`, phiên bản có `+cpu`                    | Cài nhầm PyTorch bản CPU             | Gỡ `torch`, cài lại bản CUDA theo pytorch.org; cập nhật driver NVIDIA nếu driver quá cũ so với bản CUDA |
+| `ValueError: tiktoken is required ...` hoặc báo thiếu `protobuf` khi nạp model | Thiếu thư viện đọc tokenizer         | `pip install sentencepiece protobuf tiktoken`                                                           |
+| `FileNotFoundError: ... results.txt`                                           | Thư mục `--log_dir` chưa tồn tại     | `mkdir <tên-thư-mục-log>` trước khi chạy                                                                |
+| `eval.py: error: argument --data: expected one argument`                       | Dòng lệnh bị ngắt xuống dòng khi dán | Gõ cả lệnh trên **một dòng**, hoặc bỏ `--data` vì đã có mặc định                                        |
+| `ZeroDivisionError` trong `evaluate_ner.py`                                    | Hai lỗi của code gốc (mục 7.2)       | Chạy `apply_patch.py`                                                                                   |
+| `'python' is not recognized` hoặc thiếu module                                 | Chưa bật môi trường ảo               | Chạy lại `.venv\Scripts\activate` (đầu dòng phải có `(.venv)`)                                          |
+| `Repository Not Found` khi tải model                                           | Sai tên model                        | Dùng đúng `urchade/gliner_small-v1`                                                                     |
+
+### 11.2. Tự chẩn đoán nhanh
+
+Nếu chạy không ra kết quả, kiểm tra lần lượt:
+
+1. Đầu dòng lệnh có `(.venv)` chưa?
+2. `python -c "import torch; print(torch.cuda.is_available())"` ra `True` chưa?
+3. `dir GLiNER-official\data\ie_data\NER` hiện đúng 7 thư mục chưa?
+4. Đã chạy `apply_patch.py` chưa?
+5. Đã `mkdir` thư mục log chưa, và lệnh `python eval.py ...` có nằm trên **một dòng** không?
 
 ---
 
-## 12. Hạn chế
+## 12. Câu hỏi thường gặp
 
-- Từng bộ lệch nhẹ so với paper, nguyên nhân chưa xác định (mục 10).
+**Vì sao bắt buộc dùng GPU NVIDIA?** Vì `eval.py` của code gốc có dòng `.to("cuda:0")`. Muốn thử trên CPU, đổi thành `.to("cpu")` (nhóm chưa thử, và sẽ chậm hơn nhiều; nhớ ghi chú chỉnh sửa này).
+
+**Vì sao dòng `Average : 0.0%` trong `tables.txt`?** Đó là nhóm "các bộ dữ liệu khác" bị trống vì ta chỉ chạy 7 bộ zero-shot. Không có ý nghĩa, bỏ qua (mục 7.2).
+
+**Vì sao số của tôi lệch paper vài điểm?** Hoàn toàn có thể xảy ra khi chạy lại một paper. Các kiểm tra của nhóm ở mục 9.2 và 10.2; nguyên nhân chưa xác định. Chạy ở thời điểm khác có thể thu được số hơi khác vì checkpoint trên Hugging Face đã được cập nhật sau khi paper công bố.
+
+**Nhóm có huấn luyện lại model không?** Không. Chỉ đánh giá checkpoint tác giả đã công bố (mục 3.3).
+
+**Có thể dùng bộ dữ liệu khác không?** Được, miễn là thư mục có `test.json` và `labels.json` đúng định dạng ở mục 6.6, và đặt trong `data\ie_data\NER\`.
+
+**Có chạy được trên Colab/Kaggle không?** Nhóm chưa chạy thử. Cần GPU và Internet; Kaggle yêu cầu xác minh số điện thoại để bật cả hai.
+
+---
+
+## 13. Hạn chế
+
+- Từng bộ chênh nhẹ so với paper, nguyên nhân chưa xác định (mục 10.2).
 - Repo gốc đã cập nhật checkpoint trên Hugging Face sau khi paper công bố, nên chạy lại ở thời điểm khác có thể thu được số hơi khác.
 - `eval.py` bắt buộc dùng GPU NVIDIA.
-- **Linux/macOS:** nhóm chưa chạy. Theo đọc code, trên Linux lỗi nhận sai tên bộ (7.2, mục 1) không xảy ra nhưng lỗi chia cho 0 (mục 2) vẫn xảy ra, nên vẫn cần chạy `apply_patch.py`. Lệnh kích hoạt môi trường ảo là `source .venv/bin/activate`, và dấu `\` trong đường dẫn đổi thành `/`.
-- Chưa có notebook (Colab/Kaggle). Kaggle cần xác minh số điện thoại để bật GPU và Internet.
+- **Linux/macOS:** nhóm chưa chạy. Theo đọc code, trên Linux lỗi nhận sai tên bộ (mục 7.2, lỗi 1) không xảy ra nhưng lỗi chia cho 0 (lỗi 2) vẫn xảy ra, nên vẫn cần chạy `apply_patch.py`. Lệnh kích hoạt môi trường ảo là `source .venv/bin/activate`, và dấu `\` trong đường dẫn đổi thành `/`.
+- Chưa có notebook (Colab/Kaggle).
 - Chỉ đánh giá checkpoint có sẵn, **chưa huấn luyện lại**.
 - Các lệnh trong README được viết từ quá trình chạy thật của nhóm nhưng **chưa được kiểm tra lại từ đầu trên một máy sạch**.
 
 ---
 
-## 13. Ghi nhận nguồn và thành viên
+## 14. Ghi nhận nguồn và thành viên
+
+### 14.1. Nguồn
 
 - **Code đánh giá và model:** [urchade/GLiNER](https://github.com/urchade/GLiNER). Thư mục `original_gliner/` chỉ chứa các script phụ trợ và bản vá nhỏ của nhóm.
 - **Checkpoint** `urchade/gliner_small-v1` (Hugging Face): giấy phép **CC BY-NC 4.0**, chỉ dùng phi thương mại.
 - **Dữ liệu:** IE INSTRUCTIONS (InstructUIE, Wang et al., 2023); các bộ gốc: CrossNER, MIT Movie, MIT Restaurant. Repo này **không** chứa dữ liệu.
 
-**Thành viên nhóm**
+### 14.2. Thành viên nhóm
 
-| Thành viên | MSSV |
-|---|---|
-| Huỳnh Tấn Kiệt | 24520900 |
-| Nguyễn Chí Khanh | 24520789 |
+| Thành viên             | MSSV     |
+| ---------------------- | -------- |
+| Huỳnh Tấn Kiệt         | 24520900 |
+| Nguyễn Chí Khanh       | 24520789 |
 | Nguyễn Thanh Hoàng Lâm | 24520935 |
-| Nguyễn Nhật Linh | 24520964 |
+| Nguyễn Nhật Linh       | 24520964 |
