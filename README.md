@@ -1,6 +1,7 @@
 # Chạy lại thực nghiệm GLiNER (zero-shot NER)
 
 Đồ án môn **Xử lý ngôn ngữ tự nhiên** – Trường ĐH Công nghệ Thông tin (UIT), ĐHQG TP.HCM.
+Link Github của đồ án: https://github.com/Huynhki/nlp-gliner-project
 
 Repo này hướng dẫn và lưu kết quả của phần **chạy lại thực nghiệm bài báo gốc**:
 
