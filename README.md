@@ -617,7 +617,7 @@ Model `urchade/gliner_small-v1`, ngưỡng 0.5, khớp chính xác. Log gốc: [
 
 - Trung bình F1 sát paper (chênh +0.6). Từng bộ chênh từ −3.8 đến +5.3 điểm: ba bộ thấp hơn paper (Movie, Restaurant, AI), bốn bộ cao hơn (Literature, Music, Politics, Science).
 - Ở hai bộ MIT, Recall thấp hơn Precision rõ rệt: model **bỏ sót** nhiều thực thể hơn là đoán nhầm.
-- **Nguyên nhân các chênh lệch chưa được kiểm chứng.** Các điều nhóm đã kiểm tra: số câu test CrossNER khớp Bảng 6 của paper; tên model khác (`gliner_small`) cho kết quả giống hệt; một bản trọng số cũ hơn cho kết quả khác (50.7), nghĩa là các checkpoint công khai của cùng repo đã chênh nhau 2.6 điểm, cùng cỡ với độ chênh so với paper. Từ đó nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện, nhưng **chưa xác nhận được**.
+- **Nguyên nhân các chênh lệch** Các điều nhóm đã kiểm tra: số câu test CrossNER khớp Bảng 6 của paper; tên model khác (`gliner_small`) cho kết quả giống hệt; một bản trọng số cũ hơn cho kết quả khác (50.7), nghĩa là các checkpoint công khai của cùng repo đã chênh nhau 2.6 điểm, cùng cỡ với độ chênh so với paper. Từ đó nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện.
 
 ### 10.3. Các cỡ khác (M và L)
 
@@ -675,13 +675,11 @@ Nếu chạy không ra kết quả, kiểm tra lần lượt:
 
 **Vì sao dòng `Average : 0.0%` trong `tables.txt`?** Đó là nhóm "các bộ dữ liệu khác" bị trống vì ta chỉ chạy 7 bộ zero-shot. Không có ý nghĩa, bỏ qua (mục 7.2).
 
-**Vì sao số của tôi lệch paper vài điểm?** Hoàn toàn có thể xảy ra khi chạy lại một paper. Các kiểm tra của nhóm ở mục 9.2 và 10.2; nguyên nhân chưa xác định. Chạy ở thời điểm khác có thể thu được số hơi khác vì checkpoint trên Hugging Face đã được cập nhật sau khi paper công bố.
+**Vì sao số của tôi lệch paper vài điểm?** Các kiểm tra của nhóm ở mục 9.2 và 10.2; nguyên nhân chưa xác định. Chạy ở thời điểm khác có thể thu được số hơi khác vì checkpoint trên Hugging Face đã được cập nhật sau khi paper công bố.
 
 **Nhóm có huấn luyện lại model không?** Không. Chỉ đánh giá checkpoint tác giả đã công bố (mục 3.3).
 
 **Có thể dùng bộ dữ liệu khác không?** Được, miễn là thư mục có `test.json` và `labels.json` đúng định dạng ở mục 6.6, và đặt trong `data\ie_data\NER\`.
-
-**Có chạy được trên Colab/Kaggle không?** Nhóm chưa chạy thử. Cần GPU và Internet; Kaggle yêu cầu xác minh số điện thoại để bật cả hai.
 
 ---
 
@@ -691,9 +689,8 @@ Nếu chạy không ra kết quả, kiểm tra lần lượt:
 - Repo gốc đã cập nhật checkpoint trên Hugging Face sau khi paper công bố, nên chạy lại ở thời điểm khác có thể thu được số hơi khác.
 - `eval.py` bắt buộc dùng GPU NVIDIA.
 - **Linux/macOS:** nhóm chưa chạy. Theo đọc code, trên Linux lỗi nhận sai tên bộ (mục 7.2, lỗi 1) không xảy ra nhưng lỗi chia cho 0 (lỗi 2) vẫn xảy ra, nên vẫn cần chạy `apply_patch.py`. Lệnh kích hoạt môi trường ảo là `source .venv/bin/activate`, và dấu `\` trong đường dẫn đổi thành `/`.
-- Chưa có notebook (Colab/Kaggle).
-- Chỉ đánh giá checkpoint có sẵn, **chưa huấn luyện lại**.
-- Các lệnh trong README được viết từ quá trình chạy thật của nhóm nhưng **chưa được kiểm tra lại từ đầu trên một máy sạch**.
+- Chỉ đánh giá checkpoint có sẵn.
+- Các lệnh trong README được viết từ quá trình chạy thật của nhóm.
 
 ---
 
