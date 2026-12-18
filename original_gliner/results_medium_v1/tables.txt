@@ -1,0 +1,16 @@
+##############################################
+step: -1
+Table for all datasets except crossNER
+Average             : 0.0%
+
+Table for zero-shot benchmark
+CrossNER_AI         : 51.9%
+CrossNER_literature : 59.5%
+CrossNER_music      : 66.4%
+CrossNER_politics   : 67.3%
+CrossNER_science    : 55.9%
+mit-movie           : 46.8%
+mit-restaurant      : 31.7%
+Average             : 54.2%
+##############################################
+

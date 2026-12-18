@@ -1,0 +1,23 @@
+##############################################
+step: -1
+CrossNER_AI
+P: 53.99%	R: 60.75%	F1: 57.17%
+
+CrossNER_literature
+P: 64.84%	R: 62.66%	F1: 63.73%
+
+CrossNER_music
+P: 68.94%	R: 70.37%	F1: 69.65%
+
+CrossNER_politics
+P: 71.79%	R: 73.31%	F1: 72.54%
+
+CrossNER_science
+P: 64.66%	R: 66.00%	F1: 65.32%
+
+mit-movie
+P: 46.52%	R: 50.79%	F1: 48.56%
+
+mit-restaurant
+P: 40.99%	R: 37.71%	F1: 39.29%
+

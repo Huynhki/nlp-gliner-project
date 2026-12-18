@@ -116,7 +116,7 @@ python eval.py --model urchade/gliner_small-v1 --log_dir logs
 - Thanh tiến độ cuối ghi `7/7`, chạy khoảng 1 phút trên máy nhóm (chưa tính thời gian tải model lần đầu).
 - `logs\tables.txt` có bảng "Table for zero-shot benchmark" với `Average` xấp xỉ **53.3**.
 - Nếu chỉ đặt `mit-movie` để chạy thử (mục 7.3): F1 xấp xỉ **43.05**.
-- Máy khác có thể lệch vài phần mười điểm do khác phiên bản thư viện và phần cứng, đó là bình thường.
+- Chạy trên máy khác hoặc phiên bản thư viện khác, kết quả có thể lệch đôi chút so với số của nhóm ở trên (nhóm mới chạy trên một máy nên chưa đo được mức lệch này).
 
 ---
 
@@ -144,7 +144,7 @@ Nhãn + Câu ──► Encoder (DeBERTa-v3) ──► vector nhãn  ┐
 ### 3.3. Dữ liệu huấn luyện và các cấu hình trong paper
 
 - Tác giả huấn luyện GLiNER trên bộ **Pile-NER** (44.889 đoạn văn sau khi lọc, khoảng 240 nghìn thực thể, 13 nghìn loại thực thể), tối đa 30.000 bước. Theo paper, cỡ L mất khoảng 5 giờ trên một GPU A100. **Nhóm không huấn luyện lại.**
-- Ba cấu hình **S, M, L** dùng DeBERTa-v3 cỡ small, base, large. Paper ghi số tham số lần lượt là 50M, 90M và 0.3B (con số trên trang model Hugging Face khác, nhóm chưa kiểm chứng nguyên nhân).
+- Ba cấu hình **S, M, L** dùng DeBERTa-v3 cỡ small, base, large. Paper ghi số tham số lần lượt là 50M, 90M và 0.3B (trang Hugging Face ghi 166M, 209M, 459M. Nhiều khả năng paper chỉ tính phần thân của DeBERTa-v3, không tính lớp embedding từ vựng khoảng 100M tham số).
 - Nhóm chọn **S** vì phần cứng giới hạn.
 
 ---
@@ -199,9 +199,11 @@ nlp-gliner-project\
     ├── evaluate_ner_patched.py   # bản evaluate_ner.py đã sửa (để tham khảo)
     ├── count_test.py             # đếm số câu test từng bộ, đối chiếu với paper
     ├── show_sample.py            # in một mẫu thật của bộ dữ liệu
-    └── results_small_v1\
-        ├── results.txt           # Precision / Recall / F1 từng bộ
-        └── tables.txt            # bảng tổng hợp có dòng Average
+    ├── results_small_v1\
+    │   ├── results.txt           # Precision / Recall / F1 từng bộ
+    │   └── tables.txt            # bảng tổng hợp có dòng Average
+    ├── results_medium_v1\        # log cỡ M
+    └── results_large_v1\         # log cỡ L
 ```
 
 ### 5.2. Lấy code
@@ -511,7 +513,7 @@ mkdir logs_large
 python eval.py --model urchade/gliner_large-v1 --log_dir logs_large
 ```
 
-Cỡ L tải model lớn hơn nhiều. Kết quả ở mục 10.3.
+Cỡ L tải model lớn hơn nhiều. Trên máy nhóm, phần đánh giá 7 bộ (chưa tính tải model) mất khoảng 1 phút với M và khoảng 2 phút 20 giây với L. Kết quả ở mục 10.3.
 
 ---
 
@@ -572,7 +574,6 @@ Dòng `Average` trong `tables.txt` là **trung bình cộng F1 của 7 bộ**. (
 
 - Chỉ xem phần "Table for zero-shot benchmark". Dòng `Average : 0.0%` ở bảng "all datasets except crossNER" không có ý nghĩa (mục 7.2).
 - Muốn biết model bỏ sót hay đoán nhầm, so Precision và Recall trong `results.txt`: P cao hơn R nghĩa là model **bỏ sót** nhiều hơn là đoán nhầm.
-- Chạy ở máy khác có thể lệch vài phần mười điểm, đó là bình thường.
 
 ---
 
@@ -591,8 +592,9 @@ Dòng `Average` trong `tables.txt` là **trung bình cộng F1 của 7 bộ**. (
 ### 9.2. Các kiểm tra thêm
 
 - Chạy với tên model `urchade/gliner_small`: kết quả **giống hệt** `gliner_small-v1`.
-- Chạy với một bản trọng số cũ hơn của `gliner_small-v1` (file 664 MB): F1 trung bình **50.7**, tức hai checkpoint công khai của cùng repo chênh nhau 2.6 điểm. Bản trọng số cũ có thể không nạp đúng kiến trúc của code mới, nên nhóm không dùng nó làm kết quả chính.
+- Chạy với một phiên bản cũ hơn của `gliner_small-v1` (revision `c2f291f`, file 664 MB): F1 trung bình **50.7**, chênh 2.6 điểm so với bản hiện tại (revision `0f0f4e7`, file 610 MB). Hai bản khác nhau cả về cấu hình: bản cũ ghi `hidden_size: 768` và `"name": "large"`, bản hiện tại ghi `hidden_size: 512` và `"name": "correct"`. Bản cũ có thể không nạp đúng kiến trúc của code mới, nên nhóm không dùng nó làm kết quả chính.
 - Đối chiếu số câu test của dữ liệu với Bảng 6 của paper (mục 6.3).
+- Kiểm tra dữ liệu MIT: trong `mit-movie/test.json` có **95/5338 thực thể bị sai vị trí ký tự** (ví dụ câu `"whats a rated r movie with jessica alba"`, thực thể `r` loại `rating` có `pos` trỏ vào chữ "r" bên trong "rated"). `process()` không đổi được các thực thể này sang chỉ số từ, nên model không bao giờ khớp được chúng. Ngoài ra, ở cả hai bộ MIT, `test.json` trùng hoàn toàn với `dev.json`.
 
 ---
 
@@ -613,11 +615,13 @@ Model `urchade/gliner_small-v1`, ngưỡng 0.5, khớp chính xác. Log gốc: [
 | CrossNER Science    | 57.23     | 56.77  | 57.00     | 55.6       | +1.4 |
 | **Trung bình**      |           |        | **53.3**  | **52.7**   | +0.6 |
 
+Model ở revision `0f0f4e7`. Trung bình **độ lệch tuyệt đối** giữa từng bộ và paper là **2.8 điểm**. Trung bình chỉ chênh +0.6 vì các bộ lệch dương và lệch âm bù trừ nhau.
+
 ### 10.2. Nhận xét
 
 - Trung bình F1 sát paper (chênh +0.6). Từng bộ chênh từ −3.8 đến +5.3 điểm: ba bộ thấp hơn paper (Movie, Restaurant, AI), bốn bộ cao hơn (Literature, Music, Politics, Science).
 - Ở hai bộ MIT, Recall thấp hơn Precision rõ rệt: model **bỏ sót** nhiều thực thể hơn là đoán nhầm.
-- **Nguyên nhân các chênh lệch** Các điều nhóm đã kiểm tra: số câu test CrossNER khớp Bảng 6 của paper; tên model khác (`gliner_small`) cho kết quả giống hệt; một bản trọng số cũ hơn cho kết quả khác (50.7), nghĩa là các checkpoint công khai của cùng repo đã chênh nhau 2.6 điểm, cùng cỡ với độ chênh so với paper. Từ đó nhóm cho rằng khác biệt có thể đến từ checkpoint hoặc phiên bản thư viện.
+- **Nguyên nhân các chênh lệch chưa xác định chắc chắn.** Các điều nhóm đã kiểm tra: số câu test CrossNER khớp Bảng 6 của paper; tên model khác (`gliner_small`) cho kết quả giống hệt; hai phiên bản công khai của cùng checkpoint chênh nhau 2.6 điểm, cùng cỡ với độ chênh so với paper; dữ liệu `mit-movie` có 95 thực thể sai vị trí (mục 9.2). Nhóm cho rằng khác biệt có thể đến từ **checkpoint**, **dữ liệu MIT** hoặc **phiên bản thư viện**. Hiện mới có số đo cho nguyên nhân checkpoint.
 
 ### 10.3. Các cỡ khác (M và L)
 
@@ -635,8 +639,8 @@ F1 từng bộ, nhóm chạy cục bộ so với Bảng 1 của paper:
 | **Trung bình**      | **55.4** | **54.2** | **60.9** | **59.5** |
 
 - Thứ tự S (53.3) < M (54.2) < L (59.5) giống paper (52.7 < 55.4 < 60.9).
-- Cỡ L: năm bộ CrossNER rất sát paper (AI và Music trùng, Politics lệch 0.1). Lệch lớn nhất là **MIT Movie** (thấp hơn paper 8.6 điểm) và MIT Restaurant (thấp hơn 3.6 điểm). MIT Restaurant thấp hơn paper ở cả ba cỡ, nên có thể là hiện tượng có hệ thống liên quan tới bộ MIT, nhưng nhóm chưa kiểm chứng.
-- Log của M và L không đưa vào repo.
+- Cỡ L: năm bộ CrossNER rất sát paper (AI và Music trùng, Politics lệch 0.1). Lệch lớn nhất là **MIT Movie** (thấp hơn paper 8.6 điểm) và MIT Restaurant (thấp hơn 3.6 điểm). MIT Restaurant thấp hơn paper ở cả ba cỡ, nên có thể là hiện tượng có hệ thống liên quan tới bộ MIT, nhưng nhóm chưa kiểm chứng. Lỗi vị trí thực thể trong `mit-movie` (mục 9.2) là một nguyên nhân khả dĩ.
+- Log: [`original_gliner/results_medium_v1/`](original_gliner/results_medium_v1/) và [`original_gliner/results_large_v1/`](original_gliner/results_large_v1/).
 
 ---
 
@@ -675,7 +679,7 @@ Nếu chạy không ra kết quả, kiểm tra lần lượt:
 
 **Vì sao dòng `Average : 0.0%` trong `tables.txt`?** Đó là nhóm "các bộ dữ liệu khác" bị trống vì ta chỉ chạy 7 bộ zero-shot. Không có ý nghĩa, bỏ qua (mục 7.2).
 
-**Vì sao số của tôi lệch paper vài điểm?** Các kiểm tra của nhóm ở mục 9.2 và 10.2; nguyên nhân chưa xác định. Chạy ở thời điểm khác có thể thu được số hơi khác vì checkpoint trên Hugging Face đã được cập nhật sau khi paper công bố.
+**Vì sao số của tôi lệch paper vài điểm?** Các kiểm tra của nhóm ở mục 9.2 và 10.2; nguyên nhân chưa xác định chắc chắn (mục 10.2). Checkpoint trên Hugging Face đã có ít nhất hai phiên bản cho kết quả khác nhau, nên chạy ở thời điểm khác có thể thu được số khác.
 
 **Nhóm có huấn luyện lại model không?** Không. Chỉ đánh giá checkpoint tác giả đã công bố (mục 3.3).
 
@@ -686,7 +690,8 @@ Nếu chạy không ra kết quả, kiểm tra lần lượt:
 ## 13. Hạn chế
 
 - Từng bộ chênh nhẹ so với paper, nguyên nhân chưa xác định (mục 10.2).
-- Repo gốc đã cập nhật checkpoint trên Hugging Face sau khi paper công bố, nên chạy lại ở thời điểm khác có thể thu được số hơi khác.
+- Checkpoint trên Hugging Face đã có ít nhất hai phiên bản (mục 9.2). Không rõ paper dùng bản nào, nên chạy lại ở thời điểm khác có thể thu được số khác.
+- Dữ liệu MIT lấy từ IE INSTRUCTIONS có lỗi vị trí thực thể và tập test trùng tập dev (mục 9.2). Nhóm không sửa dữ liệu để giữ đúng thiết lập gốc.
 - `eval.py` bắt buộc dùng GPU NVIDIA.
 - **Linux/macOS:** nhóm chưa chạy. Theo đọc code, trên Linux lỗi nhận sai tên bộ (mục 7.2, lỗi 1) không xảy ra nhưng lỗi chia cho 0 (lỗi 2) vẫn xảy ra, nên vẫn cần chạy `apply_patch.py`. Lệnh kích hoạt môi trường ảo là `source .venv/bin/activate`, và dấu `\` trong đường dẫn đổi thành `/`.
 - Chỉ đánh giá checkpoint có sẵn.
