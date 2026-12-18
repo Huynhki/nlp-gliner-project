@@ -61,9 +61,14 @@ Repo này hướng dẫn và lưu kết quả của phần **chạy lại thực
   - [11.2. Tự chẩn đoán nhanh](#112-tự-chẩn-đoán-nhanh)
 - [12. Câu hỏi thường gặp](#12-câu-hỏi-thường-gặp)
 - [13. Hạn chế](#13-hạn-chế)
-- [14. Ghi nhận nguồn và thành viên](#14-ghi-nhận-nguồn-và-thành-viên)
-  - [14.1. Nguồn](#141-nguồn)
-  - [14.2. Thành viên nhóm](#142-thành-viên-nhóm)
+- [14. Thực nghiệm mở rộng: so sánh với phương pháp khác](#14-thực-nghiệm-mở-rộng-so-sánh-với-phương-pháp-khác)
+  - [14.1. Các notebook](#141-các-notebook)
+  - [14.2. Cách chạy](#142-cách-chạy)
+  - [14.3. Kết quả](#143-kết-quả)
+  - [14.4. Lưu ý khi so sánh](#144-lưu-ý-khi-so-sánh)
+- [15. Ghi nhận nguồn và thành viên](#15-ghi-nhận-nguồn-và-thành-viên)
+  - [15.1. Nguồn](#151-nguồn)
+  - [15.2. Thành viên nhóm](#152-thành-viên-nhóm)
 
 ---
 
@@ -194,6 +199,9 @@ nlp-gliner-project\
 ├── README.md
 ├── requirements.txt              # thư viện và phiên bản nhóm đã dùng (không gồm torch)
 ├── .gitignore
+├── notebooks\                    # thực nghiệm mở rộng trên Colab (mục 14)
+│   ├── 01_baselines_UTC-DeBERTa_PromptNER.ipynb
+│   └── 02_GNER-T5_zero-shot.ipynb
 └── original_gliner\
     ├── apply_patch.py            # tự động sửa 2 chỗ trong evaluate_ner.py của code gốc
     ├── evaluate_ner_patched.py   # bản evaluate_ner.py đã sửa (để tham khảo)
@@ -699,15 +707,55 @@ Nếu chạy không ra kết quả, kiểm tra lần lượt:
 
 ---
 
-## 14. Ghi nhận nguồn và thành viên
+## 14. Thực nghiệm mở rộng: so sánh với phương pháp khác
 
-### 14.1. Nguồn
+Phần này chạy các phương pháp NER khác trên cùng 7 miền OOD (MIT Movie, MIT Restaurant, 5 miền CrossNER) để đặt cạnh GLiNER. Thực hiện: Nguyễn Chí Khanh.
+
+### 14.1. Các notebook
+
+| Notebook | Phương pháp | Kiểu |
+| -------- | ----------- | ---- |
+| [`notebooks/01_baselines_UTC-DeBERTa_PromptNER.ipynb`](notebooks/01_baselines_UTC-DeBERTa_PromptNER.ipynb) | Char-CNN + BiLSTM-CRF; BERT-base token classification (BIO) | Có giám sát (fine-tune với ít câu train) |
+| | `knowledgator/UTC-DeBERTa-base-v2` (MRC / TARS) | Zero-shot |
+| | PromptNER với `Qwen/Qwen2.5-1.5B-Instruct` | Zero-shot (LLM nhỏ) |
+| [`notebooks/02_GNER-T5_zero-shot.ipynb`](notebooks/02_GNER-T5_zero-shot.ipynb) | `dyyyyyyyy/GNER-T5-base` (Ding et al., ACL 2024 Findings) | Zero-shot (sinh chuỗi) |
+
+Cả hai notebook đều tính F1 theo **khớp chính xác** (exact match, micro) giống cách đánh giá của paper (mục 8.3), có thêm khoảng tin cậy bootstrap 95% và F1 theo độ dài thực thể.
+
+### 14.2. Cách chạy
+
+1. Mở notebook trên Google Colab, chọn **Runtime → Change runtime type → T4 GPU**.
+2. Chọn **Runtime → Run all**. Notebook tự cài thư viện và tự tải dữ liệu (MIT từ trang MIT CSAIL, CrossNER từ GitHub `zliucr/CrossNER`), không cần làm bước ở mục 6.
+3. Kết quả (bảng CSV, biểu đồ PNG) được ghi vào thư mục `results` và nén thành file `.zip` ở ô cuối.
+
+### 14.3. Kết quả
+
+F1 (%) zero-shot, đo trong notebook 01:
+
+| Phương pháp                     | Movie | Restaurant | AI   | Literature | Music | Politics | Science | Trung bình |
+| ------------------------------- | ----- | ---------- | ---- | ---------- | ----- | -------- | ------- | ---------- |
+| UTC-DeBERTa-base-v2             | 58.8  | 67.6       | 51.6 | 58.4       | 63.4  | 63.8     | 59.9    | 60.5       |
+| PromptNER Qwen2.5-1.5B-Instruct | 26.2  | 19.6       | 31.9 | 33.3       | 43.7  | 36.5     | 26.6    | 31.1       |
+
+> TODO (Khanh): thêm kết quả GNER-T5 từ notebook 02 và kết quả hai phương pháp có giám sát từ notebook 01 sau khi chạy lại.
+
+### 14.4. Lưu ý khi so sánh
+
+- **Dữ liệu MIT Movie khác bản của paper.** Notebook tải bản `trivia10k13`, còn paper GLiNER (và phần chạy lại ở mục 7) dùng bản trong IE INSTRUCTIONS với 12 nhãn `genre`, `year`, `plot`... (mục 6.6). Vì vậy điểm MIT Movie ở mục 14.3 **không so trực tiếp** được với điểm GLiNER ở mục 10.
+- Muốn so sánh công bằng, cần chạy GLiNER trên đúng dữ liệu của notebook (hoặc chạy các phương pháp trên dữ liệu IE INSTRUCTIONS).
+- Số tham số trong paper GLiNER (50M, 90M, 300M) chỉ tính phần thân DeBERTa-v3 (mục 3.3), còn số tham số của các model khác trong notebook là số đếm đầy đủ.
+
+---
+
+## 15. Ghi nhận nguồn và thành viên
+
+### 15.1. Nguồn
 
 - **Code đánh giá và model:** [urchade/GLiNER](https://github.com/urchade/GLiNER). Thư mục `original_gliner/` chỉ chứa các script phụ trợ và bản vá nhỏ của nhóm.
 - **Checkpoint** `urchade/gliner_small-v1` (Hugging Face): giấy phép **CC BY-NC 4.0**, chỉ dùng phi thương mại.
 - **Dữ liệu:** IE INSTRUCTIONS (InstructUIE, Wang et al., 2023); các bộ gốc: CrossNER, MIT Movie, MIT Restaurant. Repo này **không** chứa dữ liệu.
 
-### 14.2. Thành viên nhóm
+### 15.2. Thành viên nhóm
 
 | Thành viên             | MSSV     |
 | ---------------------- | -------- |
