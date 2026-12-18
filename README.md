@@ -737,8 +737,6 @@ F1 (%) zero-shot, đo trong notebook 01:
 | UTC-DeBERTa-base-v2             | 58.8  | 67.6       | 51.6 | 58.4       | 63.4  | 63.8     | 59.9    | 60.5       |
 | PromptNER Qwen2.5-1.5B-Instruct | 26.2  | 19.6       | 31.9 | 33.3       | 43.7  | 36.5     | 26.6    | 31.1       |
 
-> TODO (Khanh): thêm kết quả GNER-T5 từ notebook 02 và kết quả hai phương pháp có giám sát từ notebook 01 sau khi chạy lại.
-
 ### 14.4. Lưu ý khi so sánh
 
 - **Dữ liệu MIT Movie khác bản của paper.** Notebook tải bản `trivia10k13`, còn paper GLiNER (và phần chạy lại ở mục 7) dùng bản trong IE INSTRUCTIONS với 12 nhãn `genre`, `year`, `plot`... (mục 6.6). Vì vậy điểm MIT Movie ở mục 14.3 **không so trực tiếp** được với điểm GLiNER ở mục 10.
