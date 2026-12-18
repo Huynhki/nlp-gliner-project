@@ -709,16 +709,18 @@ Nếu chạy không ra kết quả, kiểm tra lần lượt:
 
 ## 14. Thực nghiệm mở rộng: so sánh với phương pháp khác
 
-Phần này chạy các phương pháp NER khác trên cùng 7 miền OOD (MIT Movie, MIT Restaurant, 5 miền CrossNER) để đặt cạnh GLiNER. Thực hiện: Nguyễn Chí Khanh.
+Phần này chạy **hai phương pháp NER zero-shot khác** trên cùng 7 miền OOD (MIT Movie, MIT Restaurant, 5 miền CrossNER) để đặt cạnh GLiNER. Thực hiện: Nguyễn Chí Khanh.
 
 ### 14.1. Các notebook
 
-| Notebook | Phương pháp | Kiểu |
-| -------- | ----------- | ---- |
-| [`notebooks/01_baselines_UTC-DeBERTa_PromptNER.ipynb`](notebooks/01_baselines_UTC-DeBERTa_PromptNER.ipynb) | Char-CNN + BiLSTM-CRF; BERT-base token classification (BIO) | Có giám sát (fine-tune với ít câu train) |
-| | `knowledgator/UTC-DeBERTa-base-v2` (MRC / TARS) | Zero-shot |
-| | PromptNER với `Qwen/Qwen2.5-1.5B-Instruct` | Zero-shot (LLM nhỏ) |
-| [`notebooks/02_GNER-T5_zero-shot.ipynb`](notebooks/02_GNER-T5_zero-shot.ipynb) | `dyyyyyyyy/GNER-T5-base` (Ding et al., ACL 2024 Findings) | Zero-shot (sinh chuỗi) |
+**Hai phương pháp mở rộng chính:**
+
+| Phương pháp | Ý tưởng | Notebook |
+| ----------- | ------- | -------- |
+| **UTC-DeBERTa-v2** (`knowledgator/UTC-DeBERTa-base-v2`) | Encoder kiểu đọc hiểu (MRC / TARS): hỏi lần lượt từng nhãn trên câu và gán nhãn từng token | [`notebooks/01_baselines_UTC-DeBERTa_PromptNER.ipynb`](notebooks/01_baselines_UTC-DeBERTa_PromptNER.ipynb) |
+| **GNER** (`dyyyyyyyy/GNER-T5-base`, Ding et al., ACL 2024 Findings) | Mô hình sinh chuỗi (Flan-T5) được huấn luyện cho NER mở: sinh nhãn BIO cho từng từ theo câu lệnh | [`notebooks/02_GNER-T5_zero-shot.ipynb`](notebooks/02_GNER-T5_zero-shot.ipynb) |
+
+**Tham khảo thêm** (trong notebook 01): Char-CNN + BiLSTM-CRF và BERT-base token classification (có giám sát, fine-tune với ít câu train), PromptNER với `Qwen/Qwen2.5-1.5B-Instruct` (zero-shot bằng LLM nhỏ).
 
 Cả hai notebook đều tính F1 theo **khớp chính xác** (exact match, micro) giống cách đánh giá của paper (mục 8.3), có thêm khoảng tin cậy bootstrap 95% và F1 theo độ dài thực thể.
 
@@ -735,7 +737,7 @@ F1 (%) zero-shot, đo trong notebook 01:
 | Phương pháp                     | Movie | Restaurant | AI   | Literature | Music | Politics | Science | Trung bình |
 | ------------------------------- | ----- | ---------- | ---- | ---------- | ----- | -------- | ------- | ---------- |
 | UTC-DeBERTa-base-v2             | 58.8  | 67.6       | 51.6 | 58.4       | 63.4  | 63.8     | 59.9    | 60.5       |
-| PromptNER Qwen2.5-1.5B-Instruct | 26.2  | 19.6       | 31.9 | 33.3       | 43.7  | 36.5     | 26.6    | 31.1       |
+| PromptNER Qwen2.5-1.5B-Instruct (tham khảo) | 26.2  | 19.6       | 31.9 | 33.3       | 43.7  | 36.5     | 26.6    | 31.1       |
 
 ### 14.4. Lưu ý khi so sánh
 
